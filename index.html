@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>نبراس v15 — AI Learner</title>
+<link rel="stylesheet" href="css/style.css"></head><body><div class="w">
+<header class="hero"><div class="brand"><span class="mark">✦</span><div><h1>نبراس <small>v16</small></h1><p class="mu">يتحدّث معك، ويتعلّم من كل حوار</p></div></div><span class="live"><i></i> مساحة عمل ذكية</span></header>
+<p class="mu">اربط أي API، حتى المجهول. يتعلّم منه خطوة بخطوة، ويدقّق كل معلومة بتفكير صارم على طريقة Claude، ويبني ذكاءً خاصًا به.</p>
+<div class="card st"><div><b id="s1">0</b><small>معلومة محلية</small></div><div><b id="s2">–</b><small>نسبة القبول</small></div><div><b id="s3">0</b><small>مرفوضة</small></div><div><b id="s4">0</b><small>طلبات API</small></div><div><b id="s5">0</b><small>توكنات</small></div></div>
+<nav class="tabs"><button class="on" data-t="tC">اتصال</button><button data-t="tL">تعلّم</button><button data-t="tA">اسأل</button><button data-t="tK">المعرفة</button><button data-t="tB">بناء APK</button></nav>
+<main>
+<section id="tC">
+<div class="card acctcard"><b>👤 حسابي</b><p class="mu" id="gMsg">الدخول بحساب Google يعمل داخل تطبيق Android فقط.</p><b id="gUser">غير مسجَّل الدخول</b><div class="row" style="margin-top:8px"><button id="gIn" type="button">الدخول بحساب Google</button><button id="gOut" type="button" class="g" hidden>تسجيل الخروج</button></div></div>
+<div class="card"><b>إضافة API</b>
+<input id="ur" dir="ltr" placeholder="رابط موقع المفتاح أو نطاقه، مثل: example.com">
+<input id="ky" type="password" dir="ltr" autocomplete="off" placeholder="الصق المفتاح، أو مثال الاستخدام كاملاً (curl / Python) من موقع المفتاح، وسأستخرج الرابط والنموذج تلقائيًا">
+<details><summary class="mu">خيارات متقدمة: صيغة الـAPI وطريقة إرسال المفتاح</summary><div class="row"><div><label>صيغة الـAPI</label><select id="fm"><option value="openai">OpenAI المتوافقة</option></select></div><div><label>طريقة إرسال المفتاح</label><select id="au"><option value="auto">تلقائي</option><option value="bearer">Authorization: Bearer</option><option value="x-api-key">x-api-key</option><option value="api-key">api-key</option><option value="none">بلا مفتاح (محلي)</option></select></div></div></details>
+<div class="row"><input id="md" dir="ltr" list="ml" placeholder="النموذج (اتركه فارغًا: يُكتشف تلقائيًا)"><input id="nm" placeholder="اسم (اختياري)"></div><datalist id="ml"></datalist>
+<button id="ad" style="margin-top:10px">أضف وتعرّف على المصدر تلقائيًا</button> <small id="ms"></small><div id="mc"></div></div>
+<div id="tl"></div>
+<div class="card"><div class="row"><div><label>الدماغ: من يفكّر ويجيب</label><select id="br"></select></div><div><label>لغة المعرفة</label><select id="clg"><option value="ar">العربية</option><option value="en">English</option></select></div></div>
+<div class="row"><div><label>صرامة التدقيق: ثقة ≥ <b id="thv"></b></label><input id="cth" type="range" min=".7" max=".98" step=".01"></div><div><label>مواضيع فرعية لكل تعلّم</label><input id="cn" type="number" min="2" max="12"></div><div><label>حد أقصى للطلبات في كل جلسة</label><input id="cc" type="number" min="10" max="2000"></div><div><label>سقف التوكنات (0 = بلا سقف)</label><input id="ctb" type="number" min="0" step="10000"></div></div>
+<small>للتدقيق المستقل أضف نموذجين مختلفين على الأقل. نموذج واحد لا يستطيع التحقق من نفسه بشكل مستقل. المعرفة تُحفظ محليًا؛ هذا لا يدرّب أوزان النموذج الأصلي.</small></div>
+<div class="card cloudcard"><b>☁️ الذاكرة الجماعية الاختيارية</b><p class="mu">ذاكرتك الشخصية تبقى على جهازك. عند تفعيل المساهمة، تُرسل الحقائق الموثّقة فقط إلى قائمة مراجعة سحابية؛ لا تظهر للآخرين إلا بعد اعتمادها. لا تُرسل المحادثات أو مفاتيح API.</p>
+<label>رابط مشروع Supabase</label><input id="cloudUrl" dir="ltr" placeholder="https://YOUR-PROJECT.supabase.co" autocomplete="off">
+<label>مفتاح anon / publishable (ليس service_role)</label><input id="cloudKey" type="password" dir="ltr" placeholder="Supabase anon أو publishable key" autocomplete="off">
+<label><input type="checkbox" id="shareOut"> أوافق على إرسال المعلومات الموثّقة التي أتعلمها إلى قائمة المراجعة الجماعية</label>
+<div class="row"><button id="cloudTest" class="g">اختبار وجلب المعرفة</button><button id="cloudPush" class="g">مشاركة معرفتي المحلية للمراجعة</button><button id="cloudPull" class="g">تحديث المعرفة المشتركة</button></div><small id="cloudStatus">لم يتم ربط قاعدة سحابية بعد. إعداد Supabase مطلوب مرة واحدة.</small>
+<p class="mu">مهم: استخدم مفتاح anon/publishable فقط مع سياسات RLS المرفقة. لا تضع service_role أو مفاتيح الذكاء الاصطناعي هنا. قاعدة المعرفة المشتركة منفصلة عن ذاكرتك الخاصة.</p><small id="codeStatus" class="mu" style="display:block;margin-top:8px">📚 مكتبة الأكواد: لا شيء محفوظ بعد. لا يُرسل أي كود إلا بضغطك على «شارك» وموافقتك.</small><a href="supabase-schema.sql" download>تنزيل إعداد قاعدة البيانات SQL</a></div>
+</section>
+<section id="tL" hidden>
+<label>موضوع تريده أولاً (اختياري، أو اتركه فارغًا ليختار بنفسه)</label><input id="tp" placeholder="مثال: React"><label><input type="checkbox" id="ap" checked>الطيار الآلي: يقترح مواضيع جديدة ويتعلم منها تلقائيًا أثناء بقاء التطبيق مفتوحًا</label>
+<div class="row" style="margin-top:10px"><button id="go">ابدأ التعلّم الذاتي</button><button id="sp" class="g" hidden>إيقاف</button></div>
+<small>يحتاج اتصال إنترنت ومفتاح API صالحًا. يطرح أسئلة متنوعة، ويتجنب المكرر، ويطلب مراجعة من نموذج آخر. ضع حدودًا للطلبات والتكلفة؛ لا يعمل ملايين الطلبات بلا تكلفة أو بلا توقف.</small>
+<div id="log" class="card"></div>
+</section>
+<section id="tA" hidden>
+<div class="card toolcard"><b>مساعد البرمجة والملفات</b><p class="mu">اطلب إنشاء مشروع أو ملف. سيُراجع الكود أولاً، ثم تظهر لك أزرار تنزيل الملفات التي أمكن استخراجها من الإجابة.</p><label><input type="checkbox" id="codeMode"> وضع إنشاء/مراجعة الأكواد والملفات</label><label><input type="checkbox" id="codeReview" checked> فحص الكود بنموذج مستقل قبل التسليم</label><div class="row"><div><label>نوع الملف المطلوب</label><select id="fileType"><option value="auto">يختار تلقائياً</option><option value="js">JavaScript</option><option value="html">HTML</option><option value="css">CSS</option><option value="py">Python</option><option value="json">JSON</option><option value="glb">GLB (يتطلب بيانات/مولّد 3D)</option><option value="apk">APK (يتطلب بناء Android)</option><option value="zip">ZIP / مشروع كامل</option></select></div></div><small>يمكن تنزيل النصوص والأكواد التي يولدها مباشرة. ملفات APK تحتاج بناءً فعلياً، وGLB يحتاج إنشاء هندسة ثلاثية الأبعاد وتصديرها؛ لن يتم تزوير ملفات بهذه الامتدادات.</small></div>
+<label><input type="checkbox" id="sr">من معرفته المتعلَّمة فقط (بدون معرفة عامة)</label>
+<label><input type="checkbox" id="dp">مراجعة إضافية بنموذج آخر بعد الإجابة (طلبان إضافيان)</label>
+<small class="mu">المعرفة مولَّدة بالذكاء الاصطناعي وقد تحتوي أخطاء؛ تحقّق منها قبل الاعتماد عليها.</small>
+<div class="card voicecard"><div class="row"><button id="mic" type="button">🎙 تحدّث</button><label style="margin:0"><input type="checkbox" id="spk">اقرأ الردّ بصوت عالٍ</label><label style="margin:0"><input type="checkbox" id="lc">تعلّم من حواراتي (طلبان إضافيان لكل ردّ)</label></div><small id="ms2" class="mu">اضغط «تحدّث» وقل سؤالك: يُرسل ويُجاب بالصوت. بعد كل ردّ يستخرج الحقائق العامة، ويدقّقها نموذج آخر، ثم يحفظ المؤكَّد منها ويعرض لك الخطوات.</small></div>
+<div id="chat"></div>
+<textarea id="q" rows="3" placeholder="اسأله أو اطلب منه إنشاء ملف أو مشروع برمجي..."></textarea>
+<button id="snd" style="margin-top:8px">إرسال</button>
+</section>
+<section id="tK" hidden>
+<div class="row"><input id="fq" placeholder="بحث في المعرفة"><button class="g" id="ex">تصدير</button><label class="g" style="margin:0;padding:10px;border:1px solid var(--bd);border-radius:10px;text-align:center;cursor:pointer">استيراد<input id="im" type="file" accept=".json" hidden></label><button class="g" id="cl">مسح الكل</button></div>
+<div id="kl"></div>
+</section>
+<section id="tB" hidden>
+<div class="card buildcard">
+  <div class="buildhead"><span class="buildicon">⬇</span><div><b>مختبر إنشاء تطبيقات Android</b><small class="mu">بناء APK حقيقي باستخدام GitHub Actions</small></div></div>
+  <p>يمكن لهذا المشروع تجهيز APK فعلي قابل للتثبيت. تتم عملية البناء على خوادم GitHub، ثم تحصل على ملف APK من Artifacts. لا يتم إنشاء APK بمجرد توليد كود داخل المحادثة.</p>
+  <label for="ghRepo">رابط مستودع GitHub الخاص بهذا التطبيق</label>
+  <input id="ghRepo" dir="ltr" placeholder="https://github.com/username/ai-learner" autocomplete="url">
+  <div class="row"><button id="saveRepo">حفظ المستودع</button><button id="openActions" class="g">فتح صفحة بناء APK</button></div>
+  <small id="buildStatus">لم يتم إعداد مستودع GitHub بعد.</small>
+</div>
+<div class="card">
+  <b>طريقة إنشاء APK فعلياً</b>
+  <ol class="buildsteps">
+    <li>ارفع مجلد المشروع كاملاً إلى مستودع GitHub جديد.</li>
+    <li>تأكد أن ملف <code>.github/workflows/build-apk.yml</code> موجود في المستودع.</li>
+    <li>افتح صفحة بناء APK من الزر أعلاه، ثم اختر <b>Build Android APK and source bundle</b>.</li>
+    <li>اضغط <b>Run workflow</b> وانتظر انتهاء البناء بنجاح.</li>
+    <li>افتح صفحة التشغيل الناجح، ثم نزّل <b>ai-learner-apk</b> من قسم Artifacts. ستجد داخله ملف <code>app-debug.apk</code>.</li>
+  </ol>
+  <div class="notice"><b>مهم:</b> APK الناتج Debug حقيقي وقابل للتثبيت للاختبار، لكنه ليس إصداراً موقّعاً للنشر في Google Play. إصدار النشر يحتاج مفتاح توقيع Android وإعداد أسرار GitHub بشكل آمن.</div>
+</div>
+<div class="card">
+  <b>هل يمكن أن يبدأ البناء بضغطة واحدة من داخل التطبيق؟</b>
+  <p class="mu">ليس بأمان من واجهة Android وحدها؛ لأن GitHub يحتاج صلاحية خاصة لتشغيل عمليات البناء. لا تضع Personal Access Token داخل التطبيق أو APK. يمكن إضافة تشغيل مباشر لاحقاً عبر GitHub App أو خادم وسيط آمن يحتفظ بالسر، ثم يعيد رابط حالة البناء والتنزيل.</p>
+</div>
+</section>
+</main></div>
+<script src="js/app.js"></script></body></html>

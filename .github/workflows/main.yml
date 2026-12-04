@@ -1,0 +1,74 @@
+name: Build Android APK and source bundle
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      build_label:
+        description: "اسم اختياري للبناء"
+        required: false
+        default: "manual"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build installable Android debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Check JavaScript syntax
+        run: npm run check
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Create Android project
+        run: npx cap add android
+      - name: Prepare Google sign-in (fixed key + Firebase config)
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+          if [ -f google-services.json ]; then cp google-services.json android/app/google-services.json; else echo "::warning::google-services.json missing: Google sign-in will not work"; fi
+          printf '\next {\n    rgcfaIncludeGoogle = true\n}\n' >> android/variables.gradle
+      - name: Sync web assets into Android
+        run: npx cap sync android
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+      - name: Verify APK exists
+        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-learner-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Package source bundle
+        run: zip -r ai-learner-source.zip . -x './.git/*' './node_modules/*' './android/*'
+      - name: Upload source bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-learner-source
+          path: ai-learner-source.zip
+          if-no-files-found: error
+          retention-days: 14
+          
